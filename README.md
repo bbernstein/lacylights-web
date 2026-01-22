@@ -1,0 +1,93 @@
+# LacyLights Website
+
+Marketing website for LacyLights at [www.lacylights.com](https://www.lacylights.com).
+
+## Overview
+
+This repository contains the static website content for the LacyLights marketing site. The site is hosted on AWS S3 and served via CloudFront CDN.
+
+## Structure
+
+```
+lacylights-web/
+├── public/              # Static website content
+│   ├── index.html       # Landing page
+│   ├── styles.css       # Styles
+│   └── images/          # Images and icons
+├── scripts/
+│   └── deploy.sh        # Manual deployment script
+├── .github/workflows/
+│   └── deploy.yml       # Auto-deploy on push to main
+├── README.md
+└── CLAUDE.md
+```
+
+## Development
+
+### Local Preview
+
+Open `public/index.html` in your browser, or use a local server:
+
+```bash
+# Python 3
+cd public && python -m http.server 8000
+
+# Node.js (if http-server is installed)
+npx http-server public -p 8000
+```
+
+Then visit http://localhost:8000
+
+### Making Changes
+
+1. Edit files in `public/`
+2. Preview locally
+3. Commit and push to `main`
+4. GitHub Actions will auto-deploy to S3
+
+## Deployment
+
+### Automatic (CI/CD)
+
+Pushing to `main` triggers automatic deployment via GitHub Actions.
+
+**Required GitHub Secrets:**
+- `AWS_ACCESS_KEY_ID` - AWS access key with S3 write permissions
+- `AWS_SECRET_ACCESS_KEY` - AWS secret key
+
+**Optional GitHub Variables:**
+- `CLOUDFRONT_DISTRIBUTION_ID` - For cache invalidation
+
+### Manual
+
+```bash
+# Set AWS credentials
+export AWS_ACCESS_KEY_ID="..."
+export AWS_SECRET_ACCESS_KEY="..."
+
+# Deploy
+./scripts/deploy.sh
+
+# Deploy without CloudFront invalidation
+./scripts/deploy.sh --no-invalidate
+```
+
+## URLs
+
+| URL | Purpose |
+|-----|---------|
+| https://www.lacylights.com | Marketing site (this repo) |
+| https://lacylights.com | Redirects to www |
+| https://app.lacylights.com | Live demo |
+| https://dist.lacylights.com | Release downloads |
+
+## Infrastructure
+
+The hosting infrastructure is managed in [lacylights-terraform](https://github.com/bbernstein/lacylights-terraform):
+- S3 bucket: `lacylights-www`
+- CloudFront distribution for HTTPS and caching
+- Route 53 DNS records
+
+## License
+
+MIT License - See LICENSE file

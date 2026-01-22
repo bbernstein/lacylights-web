@@ -1,0 +1,73 @@
+name: Deploy to S3
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+  S3_BUCKET: lacylights-www
+
+jobs:
+  deploy:
+    name: Deploy to S3
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Deploy to S3
+        run: |
+          # Upload HTML with short cache
+          aws s3 sync public/ s3://$S3_BUCKET \
+            --delete \
+            --exclude "*" \
+            --include "*.html" \
+            --cache-control "max-age=300" \
+            --content-type "text/html"
+
+          # Upload CSS with long cache
+          aws s3 sync public/ s3://$S3_BUCKET \
+            --exclude "*" \
+            --include "*.css" \
+            --cache-control "max-age=31536000, immutable" \
+            --content-type "text/css"
+
+          # Upload JS with long cache
+          aws s3 sync public/ s3://$S3_BUCKET \
+            --exclude "*" \
+            --include "*.js" \
+            --cache-control "max-age=31536000, immutable" \
+            --content-type "application/javascript"
+
+          # Upload images with long cache
+          aws s3 sync public/ s3://$S3_BUCKET \
+            --exclude "*" \
+            --include "*.svg" \
+            --include "*.png" \
+            --include "*.jpg" \
+            --include "*.jpeg" \
+            --include "*.gif" \
+            --include "*.ico" \
+            --include "*.webp" \
+            --cache-control "max-age=31536000, immutable"
+
+      - name: Invalidate CloudFront cache
+        if: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID != '' }}
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }} \
+            --paths "/*"
