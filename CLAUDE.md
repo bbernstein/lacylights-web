@@ -98,7 +98,7 @@ Infrastructure is managed in `lacylights-terraform`.
 ## Deployment
 
 ### CI/CD Flow
-1. Merge a pull request into `main` (CI ran the link checks on the PR)
+1. Merge a pull request into `main`. CI runs the link checks on the PR, but "Dist link check" is not a required status check, so a red run can still be merged. Do not merge one: the deploy gate below would then stop every deploy of `main` until the link is fixed.
 2. GitHub Actions triggers
 3. The offline dist link check runs; a failure stops the deploy
 4. Files sync to S3 with appropriate cache headers

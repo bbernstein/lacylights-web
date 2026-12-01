@@ -417,6 +417,55 @@ t_real_public_passes() {
     assert_out_contains 'dist link(s) checked'
 }
 
+# --- deploy gate -----------------------------------------------------------
+# scripts/deploy.sh must run the offline check before any aws call. Each test
+# copies deploy.sh and the checker into a temp tree (deploy.sh finds public/
+# next to its own scripts/ dir) and puts a fake aws, which logs every call,
+# first on PATH.
+DEPLOY="$(cd "$(dirname "$0")" && pwd)/deploy.sh"
+AWS_LOG="$WORK/aws.log"
+mkdir -p "$WORK/awsbin"
+{
+    echo '#!/usr/bin/env bash'
+    printf 'log=%q\n' "$AWS_LOG"
+    cat <<'FAKE'
+printf '%s\n' "$*" >> "$log"
+exit 0
+FAKE
+} > "$WORK/awsbin/aws"
+chmod +x "$WORK/awsbin/aws"
+
+# run_deploy <html-body>: deploy a temp site whose public/index.html holds the body.
+run_deploy() {
+    local d
+    d="$(newdir)"
+    mkdir -p "$d/scripts"
+    cp "$DEPLOY" "$CHECKER" "$d/scripts/"
+    mkpage "$d/public" index.html "$1"
+    : > "$AWS_LOG"
+    OUT="$(PATH="$WORK/awsbin:$PATH" AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test \
+        CLOUDFRONT_DISTRIBUTION_ID='' "$BASH" "$d/scripts/deploy.sh" 2>&1)"
+    RC=$?
+}
+
+aws_calls() {
+    grep -c "$1" "$AWS_LOG"
+}
+
+t_deploy_gate_blocks_upload() {
+    run_deploy '<a href="https://dist.lacylights.com/releases/">x</a>'
+    assert_rc 1
+    assert_out_contains 'dist link check failed; nothing was deployed'
+    [ "$(aws_calls .)" = 0 ] || fail_with "aws called $(aws_calls .) time(s), expected 0"
+}
+
+t_deploy_gate_allows_good_links() {
+    run_deploy "<a href=\"$MAC\">mac</a>"
+    assert_rc 0
+    assert_out_contains 'OK: 1 dist link(s) checked'
+    [ "$(aws_calls '^s3 sync ')" = 4 ] || fail_with "aws s3 sync called $(aws_calls '^s3 sync ') time(s), expected 4"
+}
+
 # --- run -------------------------------------------------------------------
 run_test t_valid_dirs_pass
 run_test t_valid_file_passes
@@ -447,6 +496,8 @@ run_test t_online_offline_failure_still_fails
 run_test t_online_skips_offline_failures
 run_test t_nul_byte_file_checked
 run_test t_real_public_passes
+run_test t_deploy_gate_blocks_upload
+run_test t_deploy_gate_allows_good_links
 
 echo "$PASSED/$TOTAL passed"
 [ "$PASSED" -eq "$TOTAL" ]

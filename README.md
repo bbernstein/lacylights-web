@@ -51,7 +51,10 @@ Then visit http://localhost:8000
    bash scripts/check-dist-links.sh
    ```
 4. Commit on a branch and open a pull request. `main` only accepts changes
-   through a pull request, and CI runs the checks above on every PR.
+   through a pull request, and CI runs the checks above on every PR. The CI
+   check is not a required status check, so make sure it is green before you
+   merge. A bad link merged into `main` stops every later deploy at the
+   link-check gate until it is fixed.
 5. When the PR is merged, GitHub Actions deploys `main` to S3
 
 ## Deployment
