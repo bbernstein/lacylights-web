@@ -31,6 +31,22 @@ npx http-server public -p 8000
 ./scripts/deploy.sh --no-invalidate
 ```
 
+### Checks
+```bash
+# Tests for the link checker (offline, uses a fake curl)
+bash scripts/test-check-dist-links.sh
+
+# Check dist.lacylights.com links in public/ (add --online to also request each URL)
+bash scripts/check-dist-links.sh [--online]
+
+# Lint the link-check scripts
+shellcheck scripts/check-dist-links.sh scripts/test-check-dist-links.sh
+```
+
+`ci.yml` runs these on every PR, and `deploy.yml` runs the offline link check before syncing to S3.
+
+**Dist link rule:** links to dist.lacylights.com must be `https://dist.lacylights.com/releases/<name>/` (with the trailing slash) or a release file under it. The bare root returns 403.
+
 ## Architecture
 
 ### Directory Structure
@@ -41,9 +57,12 @@ lacylights-web/
 │   ├── styles.css       # Global styles
 │   └── images/          # Images, icons, logos
 ├── scripts/
-│   └── deploy.sh        # Deployment script
+│   ├── deploy.sh                # Deployment script
+│   ├── check-dist-links.sh      # Validates dist.lacylights.com links
+│   └── test-check-dist-links.sh # Tests for the checker
 └── .github/workflows/
-    └── deploy.yml       # CI/CD pipeline
+    ├── deploy.yml       # CI/CD pipeline
+    └── ci.yml           # PR checks
 ```
 
 ### Hosting Stack

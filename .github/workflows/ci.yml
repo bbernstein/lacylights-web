@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dist-links:
+    name: Dist link check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Lint scripts (shellcheck)
+        run: shellcheck scripts/check-dist-links.sh scripts/test-check-dist-links.sh
+
+      - name: Link checker tests
+        run: bash scripts/test-check-dist-links.sh
+
+      - name: Check dist links (offline)
+        run: bash scripts/check-dist-links.sh
+
+      # Needs the network and the live state of dist.lacylights.com, so it
+      # reports problems without blocking the PR.
+      - name: Check dist links (online, advisory)
+        continue-on-error: true
+        run: bash scripts/check-dist-links.sh --online

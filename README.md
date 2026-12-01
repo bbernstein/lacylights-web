@@ -15,9 +15,12 @@ lacylights-web/
 │   ├── styles.css       # Styles
 │   └── images/          # Images and icons
 ├── scripts/
-│   └── deploy.sh        # Manual deployment script
+│   ├── deploy.sh                # Manual deployment script
+│   ├── check-dist-links.sh      # Validates dist.lacylights.com links
+│   └── test-check-dist-links.sh # Tests for the checker
 ├── .github/workflows/
-│   └── deploy.yml       # Auto-deploy on push to main
+│   ├── deploy.yml       # Auto-deploy on push to main
+│   └── ci.yml           # PR checks
 ├── README.md
 └── CLAUDE.md
 ```
@@ -42,8 +45,13 @@ Then visit http://localhost:8000
 
 1. Edit files in `public/`
 2. Preview locally
-3. Commit and push to `main`
-4. GitHub Actions will auto-deploy to S3
+3. Run the checks:
+   ```bash
+   bash scripts/test-check-dist-links.sh
+   bash scripts/check-dist-links.sh
+   ```
+4. Commit and push to `main`
+5. GitHub Actions will auto-deploy to S3
 
 ## Deployment
 
