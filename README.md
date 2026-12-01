@@ -50,14 +50,15 @@ Then visit http://localhost:8000
    bash scripts/test-check-dist-links.sh
    bash scripts/check-dist-links.sh
    ```
-4. Commit and push to `main`
-5. GitHub Actions will auto-deploy to S3
+4. Commit on a branch and open a pull request. `main` only accepts changes
+   through a pull request, and CI runs the checks above on every PR.
+5. When the PR is merged, GitHub Actions deploys `main` to S3
 
 ## Deployment
 
 ### Automatic (CI/CD)
 
-Pushing to `main` triggers automatic deployment via GitHub Actions.
+Merging a pull request into `main` triggers automatic deployment via GitHub Actions.
 
 **Required GitHub Secrets:**
 - `AWS_ACCESS_KEY_ID` - AWS access key with S3 write permissions

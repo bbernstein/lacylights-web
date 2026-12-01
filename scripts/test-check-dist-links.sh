@@ -370,6 +370,31 @@ t_online_offline_failure_still_fails() {
     assert_out_contains 'bare dist root (403)'
 }
 
+# A URL that already failed offline is not also requested online.
+t_online_skips_offline_failures() {
+    local d
+    d="$(newdir)"
+    mkpage "$d" index.html "<a href=\"https://dist.lacylights.com\">x</a>
+<a href=\"$MAC\">mac</a>"
+    run_checker --online "$d"
+    assert_rc 1
+    assert_out_contains 'bare dist root (403)'
+    assert_out_not_contains '(HTTP '
+    assert_curl_calls 1
+    [ "$(fail_line_count)" = 1 ] || fail_with "expected 1 FAIL line, got $(fail_line_count)"
+}
+
+# A NUL byte must not make grep treat the page as binary and skip its links.
+t_nul_byte_file_checked() {
+    local d
+    d="$(newdir)"
+    printf '<p>x</p>\000\n<a href="https://dist.lacylights.com/">x</a>\n' > "$d/index.html"
+    run_checker "$d"
+    assert_rc 1
+    assert_out_contains "FAIL: $d/index.html:2: https://dist.lacylights.com/ (bare dist root (403))"
+    assert_out_not_contains 'Binary file'
+}
+
 # --- real site -------------------------------------------------------------
 # Regression test for 2g: the shipped public/ must hold to the allowlist.
 # No ROOT_DIR argument, so the checker uses its default (<repo>/public).
@@ -406,6 +431,8 @@ run_test t_online_3xx_passes
 run_test t_online_curl_error_fails
 run_test t_online_dedups
 run_test t_online_offline_failure_still_fails
+run_test t_online_skips_offline_failures
+run_test t_nul_byte_file_checked
 run_test t_real_public_passes
 
 echo "$PASSED/$TOTAL passed"

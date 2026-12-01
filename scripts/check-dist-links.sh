@@ -20,6 +20,15 @@
 # .../releases/) returns a raw S3 403. So does /releases/<name> without the
 # trailing slash, which is why the DIR shape requires it.
 #
+# Only URLs that pass the offline shapes are requested by --online, so a bad
+# link is reported once. HTML files are read as text even if they contain NUL
+# bytes (grep -a).
+#
+# Limits: only *.html files are scanned, and only the literal
+# "//dist.lacylights.com" form is matched. Links built in JavaScript, escaped
+# as "\/\/dist..." in inline JSON, or placed in .js/.css files are not seen.
+# Keep dist links as literal URLs in HTML.
+#
 # Exit codes:
 #   0  all links OK (last line: "OK: <N> dist link(s) checked")
 #   1  one or more bad links (each reported as a "FAIL: ..." line)
@@ -89,7 +98,7 @@ urls=""
 while IFS= read -r f; do
     [ -n "$f" ] || continue
     grep_rc=0
-    matches="$(grep -noiE "$PATTERN" "$f")" || grep_rc=$?
+    matches="$(grep -anoiE "$PATTERN" "$f")" || grep_rc=$?
     if [ "$grep_rc" -gt 1 ]; then
         echo "ERROR: could not read $f" >&2
         exit 2
@@ -100,9 +109,9 @@ while IFS= read -r f; do
         line=${m%%:*}
         url=${m#*:}
         count=$((count + 1))
-        urls="${urls}${url}"$'\n'
 
         if [[ $url =~ $DIR_RE ]] || [[ $url =~ $FILE_RE ]]; then
+            urls="${urls}${url}"$'\n'
             continue
         fi
         case $url in

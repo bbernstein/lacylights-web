@@ -43,7 +43,7 @@ bash scripts/check-dist-links.sh [--online]
 shellcheck scripts/check-dist-links.sh scripts/test-check-dist-links.sh
 ```
 
-`ci.yml` runs these on every PR, and `deploy.yml` runs the offline link check before syncing to S3.
+`ci.yml` runs these on every PR. `deploy.yml` and `scripts/deploy.sh` both run the offline link check before syncing to S3.
 
 **Dist link rule:** links to dist.lacylights.com must be `https://dist.lacylights.com/releases/<name>/` (with the trailing slash) or a release file under it. The bare root returns 403.
 
@@ -98,10 +98,11 @@ Infrastructure is managed in `lacylights-terraform`.
 ## Deployment
 
 ### CI/CD Flow
-1. Push to `main` branch
+1. Merge a pull request into `main` (CI ran the link checks on the PR)
 2. GitHub Actions triggers
-3. Files sync to S3 with appropriate cache headers
-4. CloudFront cache invalidated (if configured)
+3. The offline dist link check runs; a failure stops the deploy
+4. Files sync to S3 with appropriate cache headers
+5. CloudFront cache invalidated (if configured)
 
 ### GitHub Secrets Required
 - `AWS_ACCESS_KEY_ID`
