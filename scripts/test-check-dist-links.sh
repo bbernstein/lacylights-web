@@ -48,6 +48,7 @@ case $last in
     */releases/go/) printf '403' ;;
     */releases/redirect/) printf '301' ;;
     */releases/down/) printf '000'; exit 6 ;;
+    */releases/partial/) printf '200'; exit 28 ;;
     *) printf '200' ;;
 esac
 exit 0
@@ -349,6 +350,17 @@ t_online_curl_error_fails() {
     assert_curl_calls 2
 }
 
+# curl printed 200 but then exited non-zero (e.g. timed out): still a failure.
+t_online_curl_nonzero_exit_fails() {
+    local d
+    d="$(newdir)"
+    mkpage "$d" index.html '<a href="https://dist.lacylights.com/releases/partial/">p</a>'
+    run_checker --online "$d"
+    assert_rc 1
+    assert_out_contains 'FAIL: https://dist.lacylights.com/releases/partial/ (HTTP 000)'
+    assert_out_not_contains 'OK:'
+}
+
 t_online_dedups() {
     local d
     d="$(newdir)"
@@ -429,6 +441,7 @@ run_test t_online_200_passes
 run_test t_online_403_fails
 run_test t_online_3xx_passes
 run_test t_online_curl_error_fails
+run_test t_online_curl_nonzero_exit_fails
 run_test t_online_dedups
 run_test t_online_offline_failure_still_fails
 run_test t_online_skips_offline_failures

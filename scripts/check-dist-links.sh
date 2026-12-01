@@ -6,8 +6,9 @@
 #   ROOT_DIR   Directory to scan for *.html files, recursively.
 #              Defaults to <repo>/public (resolved from this script's location).
 #   --online   After the offline checks, also send one HEAD request per unique
-#              URL (no redirects followed). 2xx and 3xx pass; anything else,
-#              including 000 (curl error), fails.
+#              URL (no redirects followed). 2xx and 3xx pass; anything else
+#              fails. A non-zero curl exit (DNS error, timeout, ...) counts
+#              as 000 even if curl already printed a status code.
 #
 # Every match of the case-insensitive pattern
 #   (https?:)?//dist\.lacylights\.com[^"'<>[:space:]]*
@@ -132,7 +133,7 @@ if [ "$online" -eq 1 ] && [ -n "$urls" ]; then
     unique="$(printf '%s' "$urls" | sort -u)"
     while IFS= read -r url; do
         [ -n "$url" ] || continue
-        code="$(curl -sS -I -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 "$url")" || true
+        code="$(curl -sS -I -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 "$url")" || code=000
         case $code in
             2[0-9][0-9] | 3[0-9][0-9])
                 ;;
