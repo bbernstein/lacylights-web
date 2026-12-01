@@ -370,6 +370,16 @@ t_online_offline_failure_still_fails() {
     assert_out_contains 'bare dist root (403)'
 }
 
+# --- real site -------------------------------------------------------------
+# Regression test for 2g: the shipped public/ must hold to the allowlist.
+# No ROOT_DIR argument, so the checker uses its default (<repo>/public).
+t_real_public_passes() {
+    run_checker
+    assert_rc 0
+    assert_out_not_contains 'FAIL:'
+    assert_out_contains 'dist link(s) checked'
+}
+
 # --- run -------------------------------------------------------------------
 run_test t_valid_dirs_pass
 run_test t_valid_file_passes
@@ -396,6 +406,7 @@ run_test t_online_3xx_passes
 run_test t_online_curl_error_fails
 run_test t_online_dedups
 run_test t_online_offline_failure_still_fails
+run_test t_real_public_passes
 
 echo "$PASSED/$TOTAL passed"
 [ "$PASSED" -eq "$TOTAL" ]

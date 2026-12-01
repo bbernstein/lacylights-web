@@ -79,7 +79,8 @@ export AWS_SECRET_ACCESS_KEY="..."
 | https://www.lacylights.com | Marketing site (this repo) |
 | https://lacylights.com | Redirects to www |
 | https://app.lacylights.com | Live demo |
-| https://dist.lacylights.com | Release downloads |
+| https://dist.lacylights.com/releases/mac/ | macOS release downloads |
+| https://dist.lacylights.com/releases/rpi/ | Raspberry Pi release downloads |
 
 ## Infrastructure
 
