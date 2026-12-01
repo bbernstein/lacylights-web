@@ -57,6 +57,13 @@ if [ ! -d "$PUBLIC_DIR" ]; then
     exit 1
 fi
 
+# Check dist.lacylights.com links before anything is uploaded
+echo -e "${GREEN}Checking dist links...${NC}"
+if ! bash "$SCRIPT_DIR/check-dist-links.sh" "$PUBLIC_DIR"; then
+    echo -e "${RED}Error: dist link check failed; nothing was deployed${NC}"
+    exit 1
+fi
+
 # Check AWS credentials
 if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ]; then
     echo -e "${YELLOW}Warning: AWS credentials not set in environment${NC}"

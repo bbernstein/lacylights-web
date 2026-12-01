@@ -31,6 +31,22 @@ npx http-server public -p 8000
 ./scripts/deploy.sh --no-invalidate
 ```
 
+### Checks
+```bash
+# Tests for the link checker (offline, uses a fake curl)
+bash scripts/test-check-dist-links.sh
+
+# Check dist.lacylights.com links in public/ (add --online to also request each URL)
+bash scripts/check-dist-links.sh [--online]
+
+# Lint the link-check and deploy scripts
+shellcheck scripts/check-dist-links.sh scripts/test-check-dist-links.sh scripts/deploy.sh
+```
+
+`ci.yml` runs these on every PR. `deploy.yml` and `scripts/deploy.sh` both run the offline link check before syncing to S3.
+
+**Dist link rule:** links to dist.lacylights.com must be `https://dist.lacylights.com/releases/<name>/` (with the trailing slash) or a release file directly in that folder, `https://dist.lacylights.com/releases/<name>/<file>` ending in `.json`, `.sh`, `.tar.gz`, `.zip`, `.dmg` or `.asc`. The bare root returns 403. Anything else, including versioned subfolders such as `/releases/go/v0.5.0/...` and other extensions such as `checksums.txt`, fails the check by design (the allowlist fails closed). To link one, widen `FILE_RE` in `scripts/check-dist-links.sh` and add a test for the new shape in the same PR.
+
 ## Architecture
 
 ### Directory Structure
@@ -41,9 +57,12 @@ lacylights-web/
 │   ├── styles.css       # Global styles
 │   └── images/          # Images, icons, logos
 ├── scripts/
-│   └── deploy.sh        # Deployment script
+│   ├── deploy.sh                # Deployment script
+│   ├── check-dist-links.sh      # Validates dist.lacylights.com links
+│   └── test-check-dist-links.sh # Tests for the checker
 └── .github/workflows/
-    └── deploy.yml       # CI/CD pipeline
+    ├── deploy.yml       # CI/CD pipeline
+    └── ci.yml           # PR checks
 ```
 
 ### Hosting Stack
@@ -79,10 +98,11 @@ Infrastructure is managed in `lacylights-terraform`.
 ## Deployment
 
 ### CI/CD Flow
-1. Push to `main` branch
+1. Merge a pull request into `main`. CI runs the link checks on the PR, but "Dist link check" is not a required status check, so a red run can still be merged. Do not merge one: the deploy gate below would then stop every deploy of `main` until the link is fixed.
 2. GitHub Actions triggers
-3. Files sync to S3 with appropriate cache headers
-4. CloudFront cache invalidated (if configured)
+3. The offline dist link check runs; a failure stops the deploy
+4. Files sync to S3 with appropriate cache headers
+5. CloudFront cache invalidated (if configured)
 
 ### GitHub Secrets Required
 - `AWS_ACCESS_KEY_ID`
@@ -104,4 +124,4 @@ Infrastructure is managed in `lacylights-terraform`.
 - This is a **static site** - no server-side code
 - Changes to `main` auto-deploy within minutes
 - CloudFront may cache for up to 5 minutes even after invalidation
-- Test locally before pushing to main
+- Test locally and run the checks before opening a pull request

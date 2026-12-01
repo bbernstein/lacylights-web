@@ -15,9 +15,12 @@ lacylights-web/
 │   ├── styles.css       # Styles
 │   └── images/          # Images and icons
 ├── scripts/
-│   └── deploy.sh        # Manual deployment script
+│   ├── deploy.sh                # Manual deployment script
+│   ├── check-dist-links.sh      # Validates dist.lacylights.com links
+│   └── test-check-dist-links.sh # Tests for the checker
 ├── .github/workflows/
-│   └── deploy.yml       # Auto-deploy on push to main
+│   ├── deploy.yml       # Auto-deploy on push to main
+│   └── ci.yml           # PR checks
 ├── README.md
 └── CLAUDE.md
 ```
@@ -42,14 +45,24 @@ Then visit http://localhost:8000
 
 1. Edit files in `public/`
 2. Preview locally
-3. Commit and push to `main`
-4. GitHub Actions will auto-deploy to S3
+3. Run the checks:
+   ```bash
+   bash scripts/test-check-dist-links.sh
+   bash scripts/check-dist-links.sh
+   shellcheck scripts/check-dist-links.sh scripts/test-check-dist-links.sh scripts/deploy.sh
+   ```
+4. Commit on a branch and open a pull request. `main` only accepts changes
+   through a pull request, and CI runs the checks above on every PR. The CI
+   check is not a required status check, so make sure it is green before you
+   merge. A bad link merged into `main` stops every later deploy at the
+   link-check gate until it is fixed.
+5. When the PR is merged, GitHub Actions deploys `main` to S3
 
 ## Deployment
 
 ### Automatic (CI/CD)
 
-Pushing to `main` triggers automatic deployment via GitHub Actions.
+Merging a pull request into `main` triggers automatic deployment via GitHub Actions.
 
 **Required GitHub Secrets:**
 - `AWS_ACCESS_KEY_ID` - AWS access key with S3 write permissions
@@ -79,7 +92,8 @@ export AWS_SECRET_ACCESS_KEY="..."
 | https://www.lacylights.com | Marketing site (this repo) |
 | https://lacylights.com | Redirects to www |
 | https://app.lacylights.com | Live demo |
-| https://dist.lacylights.com | Release downloads |
+| https://dist.lacylights.com/releases/mac/ | macOS release downloads |
+| https://dist.lacylights.com/releases/rpi/ | Raspberry Pi release downloads |
 
 ## Infrastructure
 
