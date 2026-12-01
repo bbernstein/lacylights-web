@@ -26,7 +26,13 @@ jobs:
         run: bash scripts/check-dist-links.sh
 
       # Needs the network and the live state of dist.lacylights.com, so it
-      # reports problems without blocking the PR.
+      # reports problems without blocking the PR. continue-on-error keeps the
+      # job green, so a failure also raises a warning annotation, which shows
+      # on the PR's checks summary instead of only inside this step's log.
       - name: Check dist links (online, advisory)
         continue-on-error: true
-        run: bash scripts/check-dist-links.sh --online
+        run: |
+          if ! bash scripts/check-dist-links.sh --online; then
+            echo "::warning title=Dist link check (online)::A live dist.lacylights.com link failed. See the 'Check dist links (online, advisory)' step log for the FAIL lines."
+            exit 1
+          fi

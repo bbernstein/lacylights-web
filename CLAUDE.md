@@ -45,7 +45,7 @@ shellcheck scripts/check-dist-links.sh scripts/test-check-dist-links.sh
 
 `ci.yml` runs these on every PR. `deploy.yml` and `scripts/deploy.sh` both run the offline link check before syncing to S3.
 
-**Dist link rule:** links to dist.lacylights.com must be `https://dist.lacylights.com/releases/<name>/` (with the trailing slash) or a release file under it. The bare root returns 403.
+**Dist link rule:** links to dist.lacylights.com must be `https://dist.lacylights.com/releases/<name>/` (with the trailing slash) or a release file directly in that folder, `https://dist.lacylights.com/releases/<name>/<file>` ending in `.json`, `.sh`, `.tar.gz`, `.zip`, `.dmg` or `.asc`. The bare root returns 403. Anything else, including versioned subfolders such as `/releases/go/v0.5.0/...` and other extensions such as `checksums.txt`, fails the check by design (the allowlist fails closed). To link one, widen `FILE_RE` in `scripts/check-dist-links.sh` and add a test for the new shape in the same PR.
 
 ## Architecture
 
