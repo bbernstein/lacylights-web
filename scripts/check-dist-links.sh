@@ -23,7 +23,10 @@
 #
 # Only URLs that pass the offline shapes are requested by --online, so a bad
 # link is reported once. HTML files are read as text even if they contain NUL
-# bytes (grep -a).
+# bytes (grep -a). Symlinked files and directories are followed (find -L),
+# as aws s3 sync follows them when it uploads. If find reports an error,
+# the checker exits 2. curl runs with --globoff (-g), so {} and [] in a file
+# name are requested literally.
 #
 # Limits: only *.html files are scanned, and only the literal
 # "//dist.lacylights.com" form is matched. Links built in JavaScript, escaped
@@ -83,7 +86,7 @@ if [ ! -d "$root" ]; then
     exit 2
 fi
 
-if ! files="$(find "$root" -type f -name '*.html' | sort)"; then
+if ! files="$(find -L "$root" -type f -name '*.html' | sort)"; then
     echo "ERROR: could not list *.html files under $root" >&2
     exit 2
 fi
@@ -133,7 +136,7 @@ if [ "$online" -eq 1 ] && [ -n "$urls" ]; then
     unique="$(printf '%s' "$urls" | sort -u)"
     while IFS= read -r url; do
         [ -n "$url" ] || continue
-        code="$(curl -sS -I -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 "$url")" || code=000
+        code="$(curl -sS -g -I -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 "$url")" || code=000
         case $code in
             2[0-9][0-9] | 3[0-9][0-9])
                 ;;

@@ -25,7 +25,8 @@ CURL_LOG="$WORK/curl.log"
 
 # --- fake curl -------------------------------------------------------------
 # Logs its last argument (the URL), returns 999 if asked to follow redirects,
-# otherwise prints a status code chosen by the URL.
+# emulates curl URL globbing ({} or [] in the URL without -g prints one code
+# per expansion, e.g. 200200), otherwise prints a status code chosen by the URL.
 mkdir -p "$WORK/bin"
 {
     echo '#!/usr/bin/env bash'
@@ -33,16 +34,23 @@ mkdir -p "$WORK/bin"
     cat <<'FAKE'
 last=""
 follow=0
+globoff=0
 for a in "$@"; do
     last=$a
     case $a in
         -L|--location) follow=1 ;;
+        -g|--globoff) globoff=1 ;;
     esac
 done
 printf '%s\n' "$last" >> "$log"
 if [ "$follow" -eq 1 ]; then
     printf '999'
     exit 0
+fi
+if [ "$globoff" -eq 0 ]; then
+    case $last in
+        *[{}[]*) printf '200200'; exit 0 ;;
+    esac
 fi
 case $last in
     */releases/go/) printf '403' ;;
@@ -407,6 +415,33 @@ t_nul_byte_file_checked() {
     assert_out_not_contains 'Binary file'
 }
 
+# A symlinked page or directory is uploaded by aws s3 sync, so it is checked.
+t_symlinked_page_checked() {
+    local d o
+    d="$(newdir)"
+    o="$(newdir)"
+    mkpage "$d" index.html "<a href=\"$MAC\">mac</a>"
+    mkpage "$o" bad.html '<a href="https://dist.lacylights.com">x</a>'
+    mkpage "$o" sub/deep.html '<a href="https://dist.lacylights.com/releases/">y</a>'
+    ln -s "$o/bad.html" "$d/linked.html"
+    ln -s "$o/sub" "$d/linkdir"
+    run_checker "$d"
+    assert_rc 1
+    assert_out_contains "FAIL: $d/linked.html:1: https://dist.lacylights.com (bare dist root (403))"
+    assert_out_contains "FAIL: $d/linkdir/deep.html:1: https://dist.lacylights.com/releases/ (bare dist root (403))"
+}
+
+# {} and [] in a valid file name must not be expanded by curl's URL globbing.
+t_online_glob_chars_pass() {
+    local d
+    d="$(newdir)"
+    mkpage "$d" index.html '<a href="https://dist.lacylights.com/releases/mac/latest{,}[1].json">j</a>'
+    run_checker --online "$d"
+    assert_rc 0
+    assert_out_not_contains 'HTTP 200200'
+    assert_curl_calls 1
+}
+
 # --- real site -------------------------------------------------------------
 # Regression test for 2g: the shipped public/ must hold to the allowlist.
 # No ROOT_DIR argument, so the checker uses its default (<repo>/public).
@@ -495,6 +530,8 @@ run_test t_online_dedups
 run_test t_online_offline_failure_still_fails
 run_test t_online_skips_offline_failures
 run_test t_nul_byte_file_checked
+run_test t_symlinked_page_checked
+run_test t_online_glob_chars_pass
 run_test t_real_public_passes
 run_test t_deploy_gate_blocks_upload
 run_test t_deploy_gate_allows_good_links

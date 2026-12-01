@@ -49,6 +49,7 @@ Then visit http://localhost:8000
    ```bash
    bash scripts/test-check-dist-links.sh
    bash scripts/check-dist-links.sh
+   shellcheck scripts/check-dist-links.sh scripts/test-check-dist-links.sh scripts/deploy.sh
    ```
 4. Commit on a branch and open a pull request. `main` only accepts changes
    through a pull request, and CI runs the checks above on every PR. The CI

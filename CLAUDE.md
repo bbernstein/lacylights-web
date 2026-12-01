@@ -39,8 +39,8 @@ bash scripts/test-check-dist-links.sh
 # Check dist.lacylights.com links in public/ (add --online to also request each URL)
 bash scripts/check-dist-links.sh [--online]
 
-# Lint the link-check scripts
-shellcheck scripts/check-dist-links.sh scripts/test-check-dist-links.sh
+# Lint the link-check and deploy scripts
+shellcheck scripts/check-dist-links.sh scripts/test-check-dist-links.sh scripts/deploy.sh
 ```
 
 `ci.yml` runs these on every PR. `deploy.yml` and `scripts/deploy.sh` both run the offline link check before syncing to S3.
