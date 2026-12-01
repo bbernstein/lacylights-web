@@ -124,4 +124,4 @@ Infrastructure is managed in `lacylights-terraform`.
 - This is a **static site** - no server-side code
 - Changes to `main` auto-deploy within minutes
 - CloudFront may cache for up to 5 minutes even after invalidation
-- Test locally before pushing to main
+- Test locally and run the checks before opening a pull request
