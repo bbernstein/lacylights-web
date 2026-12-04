@@ -524,11 +524,18 @@ t_workflow_uploads_html_last() {
     local wf last_sync html_line
     wf="$(cd "$(dirname "$DEPLOY")/.." && pwd)/.github/workflows/deploy.yml"
     [ -f "$wf" ] || { fail_with "missing $wf"; return; }
+    local deletes delete_line
     last_sync="$(grep -n 'aws s3 sync' "$wf" | tail -n 1 | cut -d: -f1)"
+    [ "$(grep -c -e '--include "\*\.html"' "$wf")" = 1 ] || { fail_with "expected one HTML include in $wf"; return; }
     html_line="$(grep -n -e '--include "\*\.html"' "$wf" | cut -d: -f1)"
-    [ -n "$last_sync" ] && [ -n "$html_line" ] || { fail_with "sync or HTML include not found in $wf"; return; }
+    [ -n "$last_sync" ] || { fail_with "no s3 sync found in $wf"; return; }
     [ "$html_line" -gt "$last_sync" ] \
         || fail_with "HTML include (line $html_line) is not in the last s3 sync (line $last_sync)"
+    deletes="$(grep -c -e '--delete' "$wf")"
+    [ "$deletes" = 1 ] || { fail_with "--delete used $deletes time(s) in $wf, expected 1"; return; }
+    delete_line="$(grep -n -e '--delete' "$wf" | cut -d: -f1)"
+    [ "$delete_line" -gt "$last_sync" ] && [ "$delete_line" -lt "$html_line" ] \
+        || fail_with "--delete (line $delete_line) is not in the HTML sync (lines $last_sync-$html_line)"
 }
 
 # --- run -------------------------------------------------------------------
