@@ -501,6 +501,36 @@ t_deploy_gate_allows_good_links() {
     [ "$(aws_calls '^s3 sync ')" = 4 ] || fail_with "aws s3 sync called $(aws_calls '^s3 sync ') time(s), expected 4"
 }
 
+# HTML must be uploaded last, so a new page never points at a stylesheet,
+# script or image that is not in the bucket yet (see CLAUDE.md, Cache Strategy).
+t_deploy_uploads_html_last() {
+    run_deploy "<a href=\"$MAC\">mac</a>"
+    assert_rc 0
+    local last
+    last="$(grep '^s3 sync ' "$AWS_LOG" | tail -n 1)"
+    case "$last" in
+        *'--include *.html'*) ;;
+        *) fail_with "last s3 sync is not the HTML one: $last" ;;
+    esac
+    local deletes
+    deletes="$(grep -c -e '--delete' "$AWS_LOG")"
+    [ "$deletes" = 1 ] || fail_with "--delete used $deletes time(s), expected 1"
+    grep -e '--delete' "$AWS_LOG" | grep -q -e '--include \*\.html' \
+        || fail_with "--delete is not on the HTML sync"
+}
+
+# The GitHub workflow has its own copy of the upload steps: check the same order there.
+t_workflow_uploads_html_last() {
+    local wf last_sync html_line
+    wf="$(cd "$(dirname "$DEPLOY")/.." && pwd)/.github/workflows/deploy.yml"
+    [ -f "$wf" ] || { fail_with "missing $wf"; return; }
+    last_sync="$(grep -n 'aws s3 sync' "$wf" | tail -n 1 | cut -d: -f1)"
+    html_line="$(grep -n -e '--include "\*\.html"' "$wf" | cut -d: -f1)"
+    [ -n "$last_sync" ] && [ -n "$html_line" ] || { fail_with "sync or HTML include not found in $wf"; return; }
+    [ "$html_line" -gt "$last_sync" ] \
+        || fail_with "HTML include (line $html_line) is not in the last s3 sync (line $last_sync)"
+}
+
 # --- run -------------------------------------------------------------------
 run_test t_valid_dirs_pass
 run_test t_valid_file_passes
@@ -535,6 +565,8 @@ run_test t_online_glob_chars_pass
 run_test t_real_public_passes
 run_test t_deploy_gate_blocks_upload
 run_test t_deploy_gate_allows_good_links
+run_test t_deploy_uploads_html_last
+run_test t_workflow_uploads_html_last
 
 echo "$PASSED/$TOTAL passed"
 [ "$PASSED" -eq "$TOTAL" ]
