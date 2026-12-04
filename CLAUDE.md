@@ -54,7 +54,7 @@ shellcheck scripts/check-dist-links.sh scripts/test-check-dist-links.sh scripts/
 lacylights-web/
 ├── public/              # All static content goes here
 │   ├── index.html       # Landing page
-│   ├── styles.css       # Global styles
+│   ├── styles.<date>.css  # Global styles (rename on every change)
 │   └── images/          # Images, icons, logos
 ├── scripts/
 │   ├── deploy.sh                # Deployment script
@@ -88,6 +88,8 @@ Infrastructure is managed in `lacylights-terraform`.
 | HTML | 5 minutes | Content updates frequently |
 | CSS/JS | 1 year (immutable) | Versioned assets |
 | Images | 1 year (immutable) | Rarely change |
+
+CSS is cached for a year and CloudFront leaves query strings out of its cache key, so `?v=` does not help. **Every change to the stylesheet must rename it** (`public/styles.<YYYYMMDD>.css`) and update the `<link>` in `index.html` in the same PR. Do the same for any JS file.
 
 ### Design Principles
 - Dark theme matching the app
