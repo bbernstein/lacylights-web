@@ -76,18 +76,8 @@ if ! aws s3 ls "s3://$S3_BUCKET" --region "$AWS_REGION" &> /dev/null; then
     exit 1
 fi
 
-# Sync HTML files with short cache
-echo -e "\n${GREEN}Uploading HTML files...${NC}"
-aws s3 sync "$PUBLIC_DIR" "s3://$S3_BUCKET" \
-    --region "$AWS_REGION" \
-    --delete \
-    --exclude "*" \
-    --include "*.html" \
-    --cache-control "max-age=300" \
-    --content-type "text/html"
-
 # Sync CSS files with long cache
-echo -e "${GREEN}Uploading CSS files...${NC}"
+echo -e "\n${GREEN}Uploading CSS files...${NC}"
 aws s3 sync "$PUBLIC_DIR" "s3://$S3_BUCKET" \
     --region "$AWS_REGION" \
     --exclude "*" \
@@ -117,6 +107,17 @@ aws s3 sync "$PUBLIC_DIR" "s3://$S3_BUCKET" \
     --include "*.ico" \
     --include "*.webp" \
     --cache-control "max-age=31536000, immutable"
+
+# Sync HTML last, with short cache, so a new page never points at a
+# CSS/JS/image file that is not uploaded yet
+echo -e "${GREEN}Uploading HTML files...${NC}"
+aws s3 sync "$PUBLIC_DIR" "s3://$S3_BUCKET" \
+    --region "$AWS_REGION" \
+    --delete \
+    --exclude "*" \
+    --include "*.html" \
+    --cache-control "max-age=300" \
+    --content-type "text/html"
 
 echo -e "${GREEN}Upload complete!${NC}"
 

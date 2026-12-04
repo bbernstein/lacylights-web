@@ -34,14 +34,6 @@ jobs:
 
       - name: Deploy to S3
         run: |
-          # Upload HTML with short cache
-          aws s3 sync public/ s3://$S3_BUCKET \
-            --delete \
-            --exclude "*" \
-            --include "*.html" \
-            --cache-control "max-age=300" \
-            --content-type "text/html"
-
           # Upload CSS with long cache
           aws s3 sync public/ s3://$S3_BUCKET \
             --exclude "*" \
@@ -67,6 +59,15 @@ jobs:
             --include "*.ico" \
             --include "*.webp" \
             --cache-control "max-age=31536000, immutable"
+
+          # Upload HTML last, with short cache, so a new page never points
+          # at a CSS/JS/image file that is not uploaded yet
+          aws s3 sync public/ s3://$S3_BUCKET \
+            --delete \
+            --exclude "*" \
+            --include "*.html" \
+            --cache-control "max-age=300" \
+            --content-type "text/html"
 
       - name: Invalidate CloudFront cache
         if: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID != '' }}

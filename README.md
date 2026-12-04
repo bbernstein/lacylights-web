@@ -12,7 +12,7 @@ This repository contains the static website content for the LacyLights marketing
 lacylights-web/
 ├── public/              # Static website content
 │   ├── index.html       # Landing page
-│   ├── styles.css       # Styles
+│   ├── styles.<date>.css  # Styles (date in the name, see CLAUDE.md)
 │   └── images/          # Images and icons
 ├── scripts/
 │   ├── deploy.sh                # Manual deployment script

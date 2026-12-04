@@ -293,6 +293,34 @@ section h2 {
     margin-bottom: var(--spacing-sm);
 }
 
+.update-notice {
+    max-width: 800px;
+    margin: 0 auto var(--spacing-md);
+    padding: var(--spacing-sm) var(--spacing-md);
+    text-align: left;
+    background: var(--color-background);
+    border: 1px solid var(--color-primary);
+    border-left-width: 4px;
+    border-radius: var(--border-radius);
+}
+
+.update-notice h3 {
+    margin-bottom: var(--spacing-xs);
+}
+
+.update-notice p {
+    color: var(--color-text-muted);
+    margin-bottom: var(--spacing-xs);
+}
+
+.update-notice p:last-child {
+    margin-bottom: 0;
+}
+
+.update-notice strong {
+    color: var(--color-text);
+}
+
 .download-links {
     color: var(--color-text-muted);
 }
