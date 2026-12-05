@@ -19,8 +19,11 @@ lacylights-web/
 │   ├── check-dist-links.sh      # Validates dist.lacylights.com links
 │   └── test-check-dist-links.sh # Tests for the checker
 ├── .github/workflows/
-│   ├── deploy.yml       # Auto-deploy on push to main
-│   └── ci.yml           # PR checks
+│   ├── deploy.yml                # Auto-deploy on push to main
+│   ├── ci.yml                    # PR checks
+│   ├── claude-inline-review.yml  # Claude line-level PR review (shared, keep identical)
+│   ├── claude-code-review.yml    # Claude overview PR review comment
+│   └── claude.yml                # Runs Claude when someone writes @claude
 ├── README.md
 └── CLAUDE.md
 ```
@@ -67,6 +70,7 @@ Merging a pull request into `main` triggers automatic deployment via GitHub Acti
 **Required GitHub Secrets:**
 - `AWS_ACCESS_KEY_ID` - AWS access key with S3 write permissions
 - `AWS_SECRET_ACCESS_KEY` - AWS secret key
+- `CLAUDE_CODE_OAUTH_TOKEN` - used by the Claude PR review workflows (not by the deploy)
 
 **Optional GitHub Variables:**
 - `CLOUDFRONT_DISTRIBUTION_ID` - For cache invalidation
