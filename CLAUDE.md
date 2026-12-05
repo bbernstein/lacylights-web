@@ -49,7 +49,7 @@ shellcheck scripts/check-dist-links.sh scripts/test-check-dist-links.sh scripts/
 
 ## PR Review
 
-Every PR gets two automated Claude reviews from GitHub Actions:
+PRs get two automated Claude reviews from GitHub Actions. The inline review skips draft PRs (it runs once the PR is marked ready for review) and PRs pushed by bots other than Dependabot and `claude[bot]`.
 
 | Workflow | What it posts |
 |----------|---------------|
