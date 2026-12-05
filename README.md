@@ -70,7 +70,7 @@ Merging a pull request into `main` triggers automatic deployment via GitHub Acti
 **Required GitHub Secrets:**
 - `AWS_ACCESS_KEY_ID` - AWS access key with S3 write permissions
 - `AWS_SECRET_ACCESS_KEY` - AWS secret key
-- `CLAUDE_CODE_OAUTH_TOKEN` - used by the Claude PR review workflows (not by the deploy)
+- `CLAUDE_CODE_OAUTH_TOKEN` - used by all three Claude workflows: the two PR reviews and the @claude responder (not by the deploy)
 
 **Optional GitHub Variables:**
 - `CLOUDFRONT_DISTRIBUTION_ID` - For cache invalidation

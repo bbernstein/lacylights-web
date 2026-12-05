@@ -130,7 +130,7 @@ CSS is cached for a year and CloudFront leaves query strings out of its cache ke
 ### GitHub Secrets Required
 - `AWS_ACCESS_KEY_ID`
 - `AWS_SECRET_ACCESS_KEY`
-- `CLAUDE_CODE_OAUTH_TOKEN` - used by the Claude PR review workflows (not by the deploy)
+- `CLAUDE_CODE_OAUTH_TOKEN` - used by all three Claude workflows: the two PR reviews and the @claude responder (not by the deploy)
 
 ### GitHub Variables (Optional)
 - `CLOUDFRONT_DISTRIBUTION_ID` - For cache invalidation
